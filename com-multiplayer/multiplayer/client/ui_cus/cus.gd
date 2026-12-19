@@ -67,6 +67,8 @@ func _ready() -> void:
         items_container.add_child(item_button)
     load_state()
     _patch_categories()
+    #shared_patcher._on_custom_item_visibility_changed()
+    shared_patcher._on_ahoge_coverage_visibility_changed()
 
 func _patch_categories() -> void:
     var category_buttons = find_children("*", "Button")

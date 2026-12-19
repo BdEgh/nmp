@@ -167,12 +167,7 @@ func _ready() -> void:
     _stage_lit_items(heads.values())
     
     for i in item_meshes:
-        #i.visibility_changed.connect(_on_custom_item_visibility_changed.bind(i))
         i.visible = false
-    
-    for i in ahoge_coverage_nodes:
-        i.visibility_changed.connect(_on_ahoge_coverage_visibility_changed.bind())
-    _on_ahoge_coverage_visibility_changed()
     
     #var amelia: Node3D = amelia_scene.instantiate()
     #var a_skel = amelia.get_node("amelia_model/Armature/Skeleton3D")
@@ -209,19 +204,14 @@ func _on_ahoge_coverage_visibility_changed() -> void:
             turn_on = true
             if i.name == "Christmas hat":
                 cover_ears = true
-    if turn_on:
-        for k in ahoge_coverage_bones.keys():
-            if k != "Hair_Ahoge" and cover_ears == false:
-                continue
-            var v = ahoge_coverage_bones[k]
-            var idx = v["idx"]
-            skeleton.set_bone_pose_position(idx, Vector3.ZERO)
-    else:
-        for k in ahoge_coverage_bones.keys():
-            var v = ahoge_coverage_bones[k]
-            var idx = v["idx"]
+    for k in ahoge_coverage_bones.keys():
+        var v = ahoge_coverage_bones[k]
+        var idx = v["idx"]
+        if not turn_on or (k != "Hair_Ahoge" and not cover_ears):
             var def_pos = v["def_pos"]
             skeleton.set_bone_pose_position(idx, def_pos)
+        else:
+            skeleton.set_bone_pose_position(idx, Vector3.ZERO)
 
 var _mat_next_pass: StandardMaterial3D
 
