@@ -115,7 +115,7 @@ func _resolve_name(player_id: int, player_name: String) -> String:
     return str(player_id)
 
 func _spawn_puppet(player_id: int, state, player_name: String):
-    if state.get_world_hash() != game.active_stage.stage_name.hash():
+    if not game.active_stage or state.get_world_hash() != game.active_stage.stage_name.hash():
         return
     
     var puppet = puppet_scene.instantiate()

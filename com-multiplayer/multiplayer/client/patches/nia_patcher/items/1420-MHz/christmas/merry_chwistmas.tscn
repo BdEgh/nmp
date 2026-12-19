@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://emljpdk7gn8u"]
+
+[ext_resource type="PackedScene" uid="uid://b4s30yrw8dx50" path="res://mods-unpacked/com-multiplayer/multiplayer/client/patches/nia_patcher/items/1420-MHz/christmas/merry_chwistmas.glb" id="1_iwl4q"]
+
+[node name="merry_chwistmas" unique_id=1968650786 instance=ExtResource("1_iwl4q")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.010949627, 0, 0)
+
+[node name="spring_bone_simulator_3d" type="SpringBoneSimulator3D" parent="Armature/Skeleton3D" parent_id_path=PackedInt32Array(2037000280) index="1" unique_id=478242577]
+external_force = Vector3(0, -0.15, 0)
+setting_count = 1
+settings/0/root_bone_name = "Bone.3"
+settings/0/root_bone = 2
+settings/0/end_bone_name = "Bone.5"
+settings/0/end_bone = 4
+settings/0/extend_end_bone = false
+settings/0/center_from = 0
+settings/0/individual_config = false
+settings/0/rotation_axis = 0
+settings/0/radius/value = 0.02
+settings/0/radius/damping_curve = null
+settings/0/stiffness/value = 1.0
+settings/0/stiffness/damping_curve = null
+settings/0/drag/value = 0.4
+settings/0/drag/damping_curve = null
+settings/0/gravity/value = 0.0
+settings/0/gravity/damping_curve = null
+settings/0/gravity/direction = Vector3(0, -1, 0)
+settings/0/joints/0/bone_name = "Bone.3"
+settings/0/joints/0/bone = 2
+settings/0/joints/1/bone_name = "Bone.4"
+settings/0/joints/1/bone = 3
+settings/0/joints/2/bone_name = "Bone.5"
+settings/0/joints/2/bone = 4
+settings/0/enable_all_child_collisions = true
+settings/0/exclude_collision_count = 0

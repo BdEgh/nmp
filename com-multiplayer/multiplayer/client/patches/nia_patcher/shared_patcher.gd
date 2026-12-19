@@ -1,15 +1,24 @@
 extends Node
 
 var phys_skel_scene = load(get_script().resource_path.get_base_dir() + "/actions/phys_skel.tscn")
+
 var halo_attachment_scene = load(get_script().resource_path.get_base_dir() + "/items/halo/halo_attachment.tscn")
 var halo_follower_scene = load(get_script().resource_path.get_base_dir() + "/items/halo/halo_follower.tscn")
+
 var seal_attachment_scene = load(get_script().resource_path.get_base_dir() + "/items/seal/seal_attachment.tscn")
 var seal_scene = load(get_script().resource_path.get_base_dir() + "/items/seal/seal.tscn")
+
 var eye_fix_material = load(get_script().resource_path.get_base_dir() + "/player_mat_with_vertex_color_fix.tres")
+
 var items_glb = load(get_script().resource_path.get_base_dir() + "/items/1420-MHz/items/items_model.glb")
 #var heads_glb = load(get_script().resource_path.get_base_dir() + "/items/1420-MHz/items/heads.glb")
+
 var bell_scene = load(get_script().resource_path.get_base_dir() + "/items/1420-MHz/bell/bell_scene.tscn")
 var bell_bone_attachment_scene = load(get_script().resource_path.get_base_dir() + "/items/1420-MHz/bell/bell_bone_attachment.tscn")
+
+var christmas_hat_scene = load(get_script().resource_path.get_base_dir() + "/items/1420-MHz/christmas/merry_chwistmas.tscn")
+var christmas_hat_attachment_scene = load(get_script().resource_path.get_base_dir() + "/items/1420-MHz/christmas/merry_chwistmas_attachment.tscn")
+
 var items_cloth_sound = load(get_script().resource_path.get_base_dir() + "/items/1420-MHz/sfx/items_cloth.ogg")
 var squeak_sound = load(get_script().resource_path.get_base_dir() + "/items/1420-MHz/sfx/squeak.wav")
 var amelia_scene = load("res://resource/amelia.tscn")
@@ -42,8 +51,7 @@ var neko_items: Array
 var head_items: Node3D
 var heads: Dictionary
 
-var ahoge_idx := 0
-var ahoge_default_pos := Vector3.ZERO
+var ahoge_coverage_bones = {"Hair_Ahoge":{}, "Mimi_L":{}, "Mimi_R":{}}
 var ahoge_coverage_nodes := []
 var a_body: MeshInstance3D
 
@@ -72,9 +80,10 @@ func _ready() -> void:
     model.add_child(halo_fol)
     
     var seal: Node3D = seal_scene.instantiate()
-    item_meshes.append(seal.get_node("Seal"))
     model.add_child(seal)
-    ahoge_coverage_nodes.append(seal)
+    var seal_mesh = seal.get_node("Seal")
+    item_meshes.append(seal_mesh)
+    ahoge_coverage_nodes.append(seal_mesh)
     var seal_att = seal_attachment_scene.instantiate()
     skeleton.add_child(seal_att)
     
@@ -83,8 +92,10 @@ func _ready() -> void:
     #var heads_root: Node3D = heads_glb.instantiate()
     #var heads_skel = heads_root.get_node("Armature/Skeleton3D")
     
-    ahoge_idx = skeleton.find_bone("Hair_Ahoge")
-    ahoge_default_pos = skeleton.get_bone_pose_position(ahoge_idx)
+    for bone_name in ahoge_coverage_bones:
+        var bone_idx = skeleton.find_bone(bone_name)
+        ahoge_coverage_bones[bone_name]["idx"] = bone_idx
+        ahoge_coverage_bones[bone_name]["def_pos"] = skeleton.get_bone_pose_position(bone_idx)
     
     heads[head.name] = head
     head_items = Node3D.new()
@@ -135,6 +146,16 @@ func _ready() -> void:
     blue_bell_mesh.visible = false
     #item_meshes.append(blue_bell_mesh)
     
+    var date = Time.get_date_dict_from_system()
+    if [Time.MONTH_DECEMBER, Time.MONTH_JANUARY].has(date.month):
+        var christmas_hat = christmas_hat_scene.instantiate()
+        model.add_child(christmas_hat)
+        skeleton.add_child(christmas_hat_attachment_scene.instantiate())
+        var christmas_hat_mesh = christmas_hat.get_node("Armature/Skeleton3D/Christmas hat")
+        item_meshes.append(christmas_hat_mesh)
+        head_items.add_child(christmas_hat_mesh)
+        ahoge_coverage_nodes.append(christmas_hat_mesh)
+    
     #if rain_boots:
         #item_meshes.append(rain_boots)
     if umbrella:
@@ -181,14 +202,26 @@ func merge_skeletons(source: Skeleton3D, target: Skeleton3D):
 
 func _on_ahoge_coverage_visibility_changed() -> void:
     var turn_on := false
+    var cover_ears := false
     for i in ahoge_coverage_nodes:
         if i.visible:
+            #print("i.name ", i.name," i.visibility ", i.visible)
             turn_on = true
-            break
+            if i.name == "Christmas hat":
+                cover_ears = true
     if turn_on:
-        skeleton.set_bone_pose_position(ahoge_idx, Vector3.ZERO)
+        for k in ahoge_coverage_bones.keys():
+            if k != "Hair_Ahoge" and cover_ears == false:
+                continue
+            var v = ahoge_coverage_bones[k]
+            var idx = v["idx"]
+            skeleton.set_bone_pose_position(idx, Vector3.ZERO)
     else:
-        skeleton.set_bone_pose_position(ahoge_idx, ahoge_default_pos)
+        for k in ahoge_coverage_bones.keys():
+            var v = ahoge_coverage_bones[k]
+            var idx = v["idx"]
+            var def_pos = v["def_pos"]
+            skeleton.set_bone_pose_position(idx, def_pos)
 
 var _mat_next_pass: StandardMaterial3D
 

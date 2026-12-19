@@ -34,6 +34,7 @@ const item_types: Dictionary = {
     "Hat": Type.Head,
     "Hat red": Type.Head,
     "Seal": Type.Head,
+    "Christmas hat": Type.Head,
     #"Short hair head": Type.Head,
     #"head for hats": Type.Head
 }
