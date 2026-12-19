@@ -111,14 +111,18 @@ func change_stage(_stage, instant = false, update = false):
     get_tree().unload_current_scene()
     var _error = get_tree().change_scene_to_file(_stage)
     if _error: change_stage("stage_title")
-    await get_tree().tree_changed
     await get_tree().process_frame
+    await get_tree().tree_changed
+    self.call_deferred("finish_changing", instant)
+
+func finish_changing(instant):
     # project patcher hack
     var pp = get_tree().get_first_node_in_group("proj_patcher")
     if not pp:
         var mp = get_tree().get_first_node_in_group("mp")
         mp.patch_properties(mp.d_to_a(mp.default_overrides))
     # end
+    
     if not instant:
         game.trans(false)
     game.show_location()

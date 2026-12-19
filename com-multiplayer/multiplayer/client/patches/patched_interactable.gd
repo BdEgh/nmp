@@ -36,7 +36,7 @@ func change_stage(_stage: String = ""):
         return
     var rl = get_tree().get_first_node_in_group("mp").remote_loader
     _stage = await rl.fetch_stage(_stage)
-    game.change_stage(_stage)
+    rl.change_stage(_stage)
 
 func change_stage_rand():
     var mp = get_tree().get_first_node_in_group("mp")
@@ -56,7 +56,8 @@ func change_stage_rand():
         else:
             _dream = _n
         if _dream not in config.visited:
-            change_stage(_dream)
+            var rl = get_tree().get_first_node_in_group("mp").remote_loader
+            rl.change_stage(_dream)
             return
     
     config.visited.clear()
